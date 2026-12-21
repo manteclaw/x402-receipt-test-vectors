@@ -38,6 +38,51 @@ refused with 501. The checker uses only the files
 in this repo; it never contacts the live service and shares no code
 with the receipt issuer.
 
+## Standalone verifier
+
+`tools/verify_receipt.py` verifies ONE receipt on its own — the
+same procedure as the checker above, packaged as a small
+standalone tool for a receipt you hold, rather than a run over
+the whole pack. Its one dependency is the same as the checker's:
+Python 3.10+ and the `cryptography` package
+(`pip install cryptography`).
+
+```bash
+python3 tools/verify_receipt.py vectors/01-valid-v2-xrpl/receipt-header.b64 \
+    --body vectors/01-valid-v2-xrpl/response-body.json \
+    --request vectors/01-valid-v2-xrpl/request.json \
+    --payment-header vectors/01-valid-v2-xrpl/payment-header.json
+```
+
+The key defaults to this repo's `receipt-key.json`; pass
+`--key` with a vector's own key file (e.g. vector 05's
+`test-key.json`, or vector 06's `test-keys.json`, whose issuer key
+it reads) to verify receipts signed with those test keys. The
+`--body`, `--request` and `--payment-header` arguments are
+optional: each one supplied is recomputed and compared against
+the signed receipt field.
+
+Verification order is fixed: (1) the strict-parse gate —
+duplicate keys, precision-losing or non-canonical numbers are
+rejected as "ambiguous parse" before anything else; (2) digest
+recomputation over the supplied bound artifacts; (3) the Ed25519
+signature check. Outcomes are distinct exit codes:
+
+| Exit | Outcome |
+|---|---|
+| 0 | Valid — gate passed, supplied digests match, signature verifies |
+| 2 | Rejected — ambiguous parse |
+| 3 | Rejected — digest mismatch |
+| 4 | Rejected — bad signature |
+| 1 | Usage/input error (unreadable file, bad base64, unusable key file) — not a verdict on the receipt |
+
+**Replay boundary:** the tool is stateless and verifies a receipt
+document only. It cannot detect replay — refusing a re-presented
+payment (vector 03's case) is a server-side state check against
+the shared settlement registry, outside this tool's scope. A
+"valid" verdict means the document is authentic and unambiguous,
+never that the payment would be served again.
+
 ## The vectors
 
 | Vector | What it is | Expected |
