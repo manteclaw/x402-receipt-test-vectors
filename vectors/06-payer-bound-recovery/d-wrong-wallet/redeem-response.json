@@ -1,0 +1,1 @@
+{"error":"signature_mismatch","message":"The signature does not match the payer stored in the settlement record. Only the payer can recover this receipt. The challenge has been consumed."}

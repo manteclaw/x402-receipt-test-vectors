@@ -1,0 +1,8 @@
+{
+  "method": "POST",
+  "path": "/receipt-recovery/challenge",
+  "body": {
+    "call_id": "00000000-0000-4000-8000-000000000008"
+  },
+  "note": "The challenge request names the settled call with exactly one of call_id / fingerprint / settlement_hash; this case uses call_id."
+}

@@ -1,0 +1,18 @@
+{
+  "case": "payer-bound recovery — unsupported rail",
+  "checks": [
+    "for each rail, challenge-response-<rail>.json has error unsupported_on_this_rail and names that rail",
+    "no challenge was issued: the responses contain no challenge_id and no nonce (the 'message' present is the refusal explanation, not a signable challenge message)",
+    "the settlement records show why: each record's payer is a hashed address form (XRPL classic address, Cardano bech32 address) — a hash of a public key, not a public key"
+  ],
+  "error": "unsupported_on_this_rail",
+  "execution": "Executed by check_vectors.py: the recorded response shapes and the payer forms in the settlement records. The 501 is a deterministic function of the rail and the stored payer form in the live implementation, but the response itself is a recorded shape — no server runs in the checker; see ../expected.json, execution_boundary.",
+  "expect": "challenge request REFUSED",
+  "http_status": 501,
+  "note": "Unsupported BY DESIGN, not unimplemented: on XRPL the payer is a classic address (a hash of the account's public key) and on Cardano a bech32 address whose payment credential is likewise a key hash. The settlement record stores no public key and an address cannot be reversed to one, so there is nothing a signature could be checked against. Payers on these rails use the original payment-header retrieval (GET /receipt, vector 01), which is unaffected.",
+  "rails": [
+    "xrpl",
+    "cardano"
+  ],
+  "synthetic": true
+}

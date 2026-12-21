@@ -1,0 +1,10 @@
+{
+  "method": "POST",
+  "path": "/receipt-recovery/redeem",
+  "body": {
+    "challenge_id": "00000000-0000-4000-8000-000000000602",
+    "signature": "VG7EcHIvPyJOTcLWiF9KlX8op2Yda2tpKTi7hIzll3xOEC7LM9hb7hYD/HIJS17D/RzANi93JXSJjE7iCjTOBw=="
+  },
+  "presented_at": "2026-12-21T00:02:30Z",
+  "note": "The payer's Ed25519 signature over the exact challenge message bytes (UTF-8), base64 — the service also accepts hex and base58 encodings. Presented inside the 300-second TTL. 'presented_at' is pack metadata, not part of the wire body."
+}

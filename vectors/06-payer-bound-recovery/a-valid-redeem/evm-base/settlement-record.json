@@ -1,0 +1,11 @@
+{
+  "call_id": "00000000-0000-4000-8000-000000000006",
+  "payment_fingerprint": "sha256:e941d15f8c54637ad7bade046dfd0e75a8f2bc4eae608a40649156153d3406ee",
+  "rail": "base",
+  "network": "eip155:8453",
+  "resource": "/status",
+  "payer": "0x803bC3608d84e041E30e64871aCf881D66d8097D",
+  "settlement_hash": "0606060606060606060606060606060606060606060606060606060606060606",
+  "settled_at": "2026-12-21T00:00:00Z",
+  "note": "Representation of the server-side settlement record the recovery flow reads: the challenge binds this call_id and payment_fingerprint, and the redeem signature is checked against this record's payer. Synthetic: no live call settled."
+}

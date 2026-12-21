@@ -1,0 +1,11 @@
+{
+  "call_id": "00000000-0000-4000-8000-000000000007",
+  "payment_fingerprint": "sha256:350d682059bbe13007d3c4839615182b2ff7addc0169d046f174b66a36db529d",
+  "rail": "solana",
+  "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+  "resource": "/status",
+  "payer": "EF3qhFfn4GKExnjn1wMCCPhFGawQQAX4TDfZAETMGXFM",
+  "settlement_hash": "99eUso3aSbE9tqGSTXzo3TLfKb9RkMTURrHKQ1K7Zh3BbeqPevr5E1iCbpTjqHuTFLtfxTTD5ekfVuZFzQyEQf8",
+  "settled_at": "2026-12-21T00:00:00Z",
+  "note": "Representation of the server-side settlement record the recovery flow reads: the challenge binds this call_id and payment_fingerprint, and the redeem signature is checked against this record's payer. Synthetic: no live call settled."
+}

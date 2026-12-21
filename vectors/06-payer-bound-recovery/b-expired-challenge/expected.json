@@ -1,0 +1,15 @@
+{
+  "case": "payer-bound recovery — expired challenge",
+  "checks": [
+    "challenge was issued 2026-12-21T01:00:00Z with expires_at 2026-12-21T01:05:00Z (TTL 300s)",
+    "the redeem was presented at 2026-12-21T01:07:00Z — after expires_at",
+    "the redeem signature EIP-191-recovers to the payer: the signature is valid, expiry is the sole reason for rejection",
+    "redeem-response.json is the recorded refusal: error challenge_expired"
+  ],
+  "error": "challenge_expired",
+  "execution": "Executed by check_vectors.py: the TTL arithmetic (presentation time vs expires_at from the recorded artifacts) and the signature recovery. Recorded-shape only: the server's live-clock expiry decision itself — see ../expected.json, execution_boundary.",
+  "expect": "redeem REJECTED",
+  "http_status": 410,
+  "note": "Redeem evaluation order on the live service: the challenge is consumed first, then the already-used check, then expiry, then the signature. An expired challenge therefore cannot be retried either — it was consumed by this attempt. Request a new challenge instead.",
+  "synthetic": true
+}

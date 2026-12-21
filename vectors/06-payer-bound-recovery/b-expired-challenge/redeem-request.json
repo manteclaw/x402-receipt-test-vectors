@@ -1,0 +1,10 @@
+{
+  "method": "POST",
+  "path": "/receipt-recovery/redeem",
+  "body": {
+    "challenge_id": "00000000-0000-4000-8000-000000000603",
+    "signature": "0x4b8dc3b5b218024866d156de5153b5870889987dc25c6ae73cb924d90f82e3d427189d86487726254e6b87bcfc6e736a2b12012c5ba44bfafa0b30c7521dcf201c"
+  },
+  "presented_at": "2026-12-21T01:07:00Z",
+  "note": "The payer's own valid signature, presented two minutes AFTER the challenge's expires_at (issued 2026-12-21T01:00:00Z, TTL 300s). The signature itself recovers to the payer — expiry is the sole reason for rejection. 'presented_at' is pack metadata, not part of the wire body."
+}

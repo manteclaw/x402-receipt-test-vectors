@@ -1,0 +1,37 @@
+{
+  "service": "Manteclaw x402 receipt test vectors (synthetic vector 06)",
+  "issuer": {
+    "algorithm": "Ed25519",
+    "key_id": "manteclaw-receipts-test-vector-06",
+    "public_key": "jfJoBDBVc79pRVfsBZHyxR1mg+0UgCbc3vh0A0M0eYE=",
+    "note": "Throwaway issuer key that signs the synthetic receipts returned by the recovery flows in this directory. It stands in for the production key in receipt-key.json, which is never used to fabricate fixtures."
+  },
+  "payer_evm": {
+    "rails": [
+      "base",
+      "polygon"
+    ],
+    "address": "0x803bC3608d84e041E30e64871aCf881D66d8097D",
+    "scheme": "secp256k1 ECDSA, EIP-191 personal_sign",
+    "note": "Throwaway payer wallet for the synthetic Base call. Its address is the payer stored in the settlement records of cases a–d."
+  },
+  "wrong_wallet_evm": {
+    "rails": [
+      "base",
+      "polygon"
+    ],
+    "address": "0xb9252c0b62B553BF5518A4e9011807C5d23D23c9",
+    "scheme": "secp256k1 ECDSA, EIP-191 personal_sign",
+    "note": "Second throwaway wallet, used only in case d: its signatures are well-formed but must NOT redeem the payer's receipt."
+  },
+  "payer_solana": {
+    "rails": [
+      "solana"
+    ],
+    "public_key": "EF3qhFfn4GKExnjn1wMCCPhFGawQQAX4TDfZAETMGXFM",
+    "public_key_format": "base58-encoded raw 32-byte Ed25519 public key (the Solana address)",
+    "scheme": "Ed25519 signature over the exact message bytes",
+    "note": "Throwaway payer wallet for the synthetic Solana call in case a."
+  },
+  "note": "All keys in this file were generated solely for this synthetic vector on 2026-12-21. The private keys were used once, in memory, to produce the signatures in this directory; they were never stored and have been discarded. None of these keys is used by the live service, holds funds, or has signed a live receipt."
+}

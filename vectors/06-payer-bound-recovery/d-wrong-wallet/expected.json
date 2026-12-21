@@ -1,0 +1,15 @@
+{
+  "case": "payer-bound recovery — wrong-wallet signature",
+  "checks": [
+    "the challenge binds the payer's call (settlement record payer is the payer_evm test address in ../test-keys.json)",
+    "the redeem was presented inside the TTL (2026-12-21T03:01:00Z vs expires_at 2026-12-21T03:05:00Z), so expiry is not the reason for rejection",
+    "the redeem signature is a well-formed personal_sign signature over the exact challenge message, and EIP-191-recovers to the wrong_wallet_evm test address — not to the payer",
+    "redeem-response.json is the recorded refusal: error signature_mismatch, and its message states the challenge has been consumed"
+  ],
+  "error": "signature_mismatch",
+  "execution": "Executed by check_vectors.py: the signature recovery to the wrong-wallet address and its inequality with the stored payer. Recorded-shape only: the server's refusal itself, and that this failed attempt consumed the challenge (consumption precedes verification on the live service) — see ../expected.json, execution_boundary.",
+  "expect": "redeem REJECTED",
+  "http_status": 403,
+  "note": "Recovery is payer-BOUND, not signature-shaped: any valid signature from any other wallet — even over the exact challenge message — redeems nothing. And because the challenge is consumed before the signature is checked, this failed attempt burns the challenge; the payer must request a fresh one.",
+  "synthetic": true
+}

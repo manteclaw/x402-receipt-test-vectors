@@ -1,0 +1,10 @@
+{
+  "method": "POST",
+  "path": "/receipt-recovery/redeem",
+  "body": {
+    "challenge_id": "00000000-0000-4000-8000-000000000601",
+    "signature": "0x7986572927a69e6bbcc6305ff2083e90ef6f3fd82fdce336d626090d443aaebf4911c49f9de3f38b4406f8882058c922827e21fb3b00f8d4c6c0b0f7333b01e91b"
+  },
+  "presented_at": "2026-12-21T00:02:00Z",
+  "note": "The payer signed the challenge message with personal_sign (EIP-191); presented two minutes after issue, inside the 300-second TTL. 'presented_at' is pack metadata recording when the redeem was presented — it is not part of the wire body."
+}

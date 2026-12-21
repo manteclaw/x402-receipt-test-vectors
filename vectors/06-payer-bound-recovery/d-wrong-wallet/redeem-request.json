@@ -1,0 +1,10 @@
+{
+  "method": "POST",
+  "path": "/receipt-recovery/redeem",
+  "body": {
+    "challenge_id": "00000000-0000-4000-8000-000000000605",
+    "signature": "0xa7bf087e9a82e822c203986353d0336f5cc83bd9393ebe99326abe5c0391e4b9611926419d0ae66f8668fced7554e452862f2b34efa9c1125af2970348a802051c"
+  },
+  "presented_at": "2026-12-21T03:01:00Z",
+  "note": "A well-formed personal_sign signature over the exact challenge message — but made by the wrong wallet (the second throwaway key in ../test-keys.json), not by the payer stored in the settlement record. Presented inside the TTL, so signature mismatch is the sole reason for rejection. The failed attempt still consumes the challenge."
+}

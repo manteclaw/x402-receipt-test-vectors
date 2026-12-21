@@ -1,0 +1,25 @@
+{
+  "type": "manteclaw-x402-receipt",
+  "version": 2,
+  "call_id": "00000000-0000-4000-8000-000000000007",
+  "issued_at": "2026-12-21T00:00:00Z",
+  "rail": "solana",
+  "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+  "resource": "/status",
+  "method": "GET",
+  "amount": "10000",
+  "asset": "USDC",
+  "pay_to": "GpLAevKT6A2P7JtoQDWrs7Ln6zgARhUr2wRRT7ZCkguf",
+  "payer": "EF3qhFfn4GKExnjn1wMCCPhFGawQQAX4TDfZAETMGXFM",
+  "settlement_hash": "99eUso3aSbE9tqGSTXzo3TLfKb9RkMTURrHKQ1K7Zh3BbeqPevr5E1iCbpTjqHuTFLtfxTTD5ekfVuZFzQyEQf8",
+  "request_sha256": "a0850cf50d30f17bc3bc85f00b8e15e15f575f017da40450b00fb7f779d47e5d",
+  "response_sha256": "a93685ca3c2092d52f661e830c1d514a7e2b84e3d3ad020a031fa805808d0e60",
+  "payment_fingerprint": "sha256:350d682059bbe13007d3c4839615182b2ff7addc0169d046f174b66a36db529d",
+  "not_bound": [
+    "result_coverage",
+    "response_headers"
+  ],
+  "key_id": "manteclaw-receipts-test-vector-06",
+  "algorithm": "Ed25519",
+  "signature": "XnwelB0RhnhFyC9T1/8rr1y4lcA8OblBiAOsdnW8K23FjGQ4ZiurogUX9wf+GECtMeYaVXQLSs+Te4LcUzvhBA=="
+}

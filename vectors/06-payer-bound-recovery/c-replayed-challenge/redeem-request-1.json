@@ -1,0 +1,10 @@
+{
+  "method": "POST",
+  "path": "/receipt-recovery/redeem",
+  "body": {
+    "challenge_id": "00000000-0000-4000-8000-000000000604",
+    "signature": "0x13b0ce79a454285dc963409149b4d66d74429d03e917287fc615ba5110c06af02d95386db22eb9d2f2c8570cc0f184886cdc4631a61ffe14db78976aae3708af1b"
+  },
+  "presented_at": "2026-12-21T02:01:00Z",
+  "note": "First presentation: the payer's valid signature, inside the TTL. This redeem succeeds — and consumes the challenge."
+}

@@ -1,0 +1,15 @@
+{
+  "case": "payer-bound recovery — replayed (consumed) challenge",
+  "checks": [
+    "challenge-response, redeem-request-1 and redeem-request-2 all name the same challenge_id",
+    "redeem-request-2's body is byte-identical to redeem-request-1's body (same challenge_id, same signature)",
+    "the first redeem's signature EIP-191-recovers to the payer and redeem-response-1 returns the receipt (recovered_via 'payer_signature', receipt_header matching receipt-header.b64)",
+    "redeem-response-2.json is the recorded refusal: error challenge_already_used"
+  ],
+  "error": "challenge_already_used",
+  "execution": "Executed by check_vectors.py: the identity of the two redeem bodies, the first signature's recovery, and the first response's receipt. Recorded-shape only: the server-side consumption that makes the second presentation a replay — challenges are consumed atomically in the shared settlement registry on first use, success or failure, BEFORE signature verification, so no offline file can re-execute that transition; see ../expected.json, execution_boundary.",
+  "expect": "first redeem succeeds; second redeem REJECTED",
+  "http_status": 410,
+  "note": "Consumption-before-verification is the security-critical ordering: a challenge burns on ANY first presentation, so an attacker who intercepts a challenge_id cannot probe signatures against it, and the payer cannot be locked into a reusable credential. A consumed challenge is indistinguishable from a replayed one by design — the answer is the same HTTP 410 either way.",
+  "synthetic": true
+}

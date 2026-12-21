@@ -1,0 +1,5 @@
+{
+  "name": "PAYMENT-SIGNATURE",
+  "value": "eyJzeW50aGV0aWMiOnRydWUsInNjaGVtZSI6ImV4YWN0IiwibmV0d29yayI6InNvbGFuYTo1ZXlrdDRVc0Z2OFA4TkpkVFJFcFkxdnpxS3FaS3ZkcCIsImFtb3VudCI6IjEwMDAwIiwiYXNzZXQiOiJVU0RDIiwibm90ZSI6IlN5bnRoZXRpYyBwYXltZW50IGhlYWRlciBmb3IgdGhlIHBheWVyLWJvdW5kIHJlY292ZXJ5IHRlc3QgdmVjdG9yOyBubyByZWFsIHBheW1lbnQgd2FzIG1hZGUgb3Igc2V0dGxlZC4ifQ==",
+  "note": "Synthetic stand-in for a payment header, present so the payment_fingerprint recomputes exactly as in vector 01. It is not a real payment authorization."
+}

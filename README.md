@@ -12,7 +12,12 @@ service's own dedicated buyer wallets — the same calls used to prove
 the system end-to-end), plus the artifacts needed to verify them.
 Vector 05 is a synthetic parse-ambiguity case, marked as such
 wherever it appears; it is signed with a throwaway test key, never
-the production key.
+the production key. Vector 06 is a synthetic set covering
+payer-bound receipt recovery (receipts 1.3.4): recovery is
+rail-server behaviour rather than a document format, so its cases
+are recorded request/response artifacts built with throwaway test
+keys, and each case states plainly which of its assertions the
+checker executes and which are recorded protocol shapes.
 
 ## Run the checker
 
@@ -23,9 +28,13 @@ python3 check_vectors.py
 
 Expected result: the valid receipt verifies, the tampered receipt is
 rejected, the replayed payment is shown refused, the legacy v1
-receipt verifies under the v1 rules, and the ambiguous-parse receipt
+receipt verifies under the v1 rules, the ambiguous-parse receipt
 is rejected (reason: ambiguous parse) even though its signature
-verifies under a lenient parse. The checker uses only the files
+verifies under a lenient parse, and the payer-bound recovery cases
+match: a valid challenge redeems on Base and on Solana, while an
+expired challenge, a replayed challenge and a wrong-wallet
+signature are rejected and the XRPL/Cardano challenge requests are
+refused with 501. The checker uses only the files
 in this repo; it never contacts the live service and shares no code
 with the receipt issuer.
 
@@ -38,6 +47,7 @@ with the receipt issuer.
 | `vectors/03-replay-xrpl` | Vector 01's exact payment header re-presented to the same route, captured live | Refused: HTTP 402, `payment_replay_detected` |
 | `vectors/04-legacy-v1-cardano` | A real v1 receipt (Cardano rail, issued 2026-12-14) with its response body | Verifies under the v1 rules |
 | `vectors/05-ambiguous-parse-v2` | A **synthetic** v2 receipt whose transmitted bytes carry the key `amount` twice with different values, signed with the throwaway test key published beside it (never the production key); every digest recomputes under a last-value-wins parse | Verification **rejected**: ambiguous parse |
+| `vectors/06-payer-bound-recovery` | A **synthetic** set for payer-bound receipt recovery (receipts 1.3.4), built with throwaway test keys: five cases as request/response artifacts — valid redeem (Base + Solana), expired challenge, replayed challenge, wrong-wallet signature, unsupported rail | Redeem succeeds for the payer only; expired/replayed rejected (410), wrong wallet rejected (403 `signature_mismatch`), XRPL/Cardano refused (501 `unsupported_on_this_rail`) |
 
 ## Verify by hand
 
@@ -116,6 +126,39 @@ original payment header, returns the identical signed receipt
 (vector 01 includes a live retrieval response). The fingerprint or
 call ID alone is a lookup key, never a credential.
 
+**Payer-bound recovery** (receipts 1.3.4, live Dec 21, 2026): an
+additional retrieval auth path for a payer who no longer has the
+original payment header. `POST /receipt-recovery/challenge`, naming
+a settled call with exactly one of `call_id`, `fingerprint` or
+`settlement_hash`, returns a single-use challenge: a nonce and a
+canonical message (recipe `manteclaw-receipt-recovery/v1`) binding
+that call's rail, call ID and payment fingerprint, valid for 300
+seconds. The payer signs the message with the settlement wallet and
+presents `POST /receipt-recovery/redeem {challenge_id, signature}`.
+The challenge is consumed on first use — success or failure, before
+any signature check — and only a signature that verifies against
+the payer stored in the settlement record returns the receipt. On
+Base and Polygon the signature is an EIP-191 `personal_sign` and
+the recovered address must equal the stored payer; on Solana it is
+an Ed25519 signature verified against the stored base58 public key.
+Outcomes: success → HTTP 200 with the receipt
+(`recovered_via: "payer_signature"`); expired challenge → 410
+`challenge_expired`; already-used challenge → 410
+`challenge_already_used`; any other wallet's signature → 403
+`signature_mismatch` (and the attempt still consumes the
+challenge). On XRPL and Cardano the settlement record stores only a
+hashed address — no recoverable public key exists — so the
+challenge request itself is refused with 501
+`unsupported_on_this_rail`, by design; those rails keep using the
+payment-header retrieval above. Vector 06 covers all five
+outcomes. Because recovery is server behaviour (state, a live
+clock, an atomic consume), not a document format, the vector
+represents the cases as recorded request/response artifacts: the
+checker executes every signature, message binding and TTL
+computation offline, and asserts the recorded shapes of the state
+transitions no file can re-execute — the boundary is stated in the
+vector's `expected.json` files rather than blurred.
+
 ## Also in this repo
 
 - `registration-record.md` — the service's public registration record
@@ -124,4 +167,6 @@ call ID alone is a lookup key, never a credential.
   record for the SML x402 Directory listings.
 
 Receipt format v1.2 / shared settlement registry v1.3.3, live on all
-five rails since Dec 19, 2026.
+five rails since Dec 19, 2026. Payer-bound recovery (receipts
+1.3.4) live on Base, Polygon and Solana since Dec 21, 2026;
+unsupported by design on XRPL and Cardano.

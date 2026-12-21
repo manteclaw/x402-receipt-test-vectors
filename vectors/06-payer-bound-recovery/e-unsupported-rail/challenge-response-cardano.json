@@ -1,0 +1,1 @@
+{"error":"unsupported_on_this_rail","rail":"cardano","message":"Payer-bound signature recovery is not supported on this rail: the settlement record stores a hashed address, not a recoverable public key, so no signature can be checked against it. Use the original payment-header retrieval (GET /receipt)."}

@@ -1,0 +1,11 @@
+{
+  "call_id": "00000000-0000-4000-8000-000000000009",
+  "payment_fingerprint": "sha256:0307b9d57b6f6fe313e57c83bafe66bafdb0a893e13c4b614138cd84a1c654a0",
+  "rail": "cardano",
+  "network": "cardano:1",
+  "resource": "/status",
+  "payer": "addr1q9syntheticpayerboundrecoverynotarealaddress0000000000000000000000000000",
+  "settlement_hash": "09090909090909090909090909090909090909090909090909090909090909090909",
+  "settled_at": "2026-12-21T00:00:00Z",
+  "note": "Representation of the server-side settlement record the recovery flow reads: the challenge binds this call_id and payment_fingerprint, and the redeem signature is checked against this record's payer. Synthetic: no live call settled."
+}
