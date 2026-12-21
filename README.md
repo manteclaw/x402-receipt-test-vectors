@@ -1,0 +1,95 @@
+# Manteclaw x402 receipt test vectors
+
+Real receipts from the live Manteclaw x402 service, published so anyone
+can check the receipt claims independently — no trust in this repo
+required beyond the published public key.
+
+Every paid call to the Manteclaw x402 rails (Base, Solana, XRPL,
+Cardano, Polygon) returns a signed receipt in the
+`X-MANTECLAW-RECEIPT` response header. The vectors below are actual
+receipts issued by the production service (self-test payments from the
+service's own dedicated buyer wallets — the same calls used to prove
+the system end-to-end), plus the artifacts needed to verify them.
+
+## Run the checker
+
+```bash
+pip install cryptography
+python3 check_vectors.py
+```
+
+Expected result: the valid receipt verifies, the tampered receipt is
+rejected, the replayed payment is shown refused, and the legacy v1
+receipt verifies under the v1 rules. The checker uses only the files
+in this repo; it never contacts the live service and shares no code
+with the receipt issuer.
+
+## The vectors
+
+| Vector | What it is | Expected |
+|---|---|---|
+| `vectors/01-valid-v2-xrpl` | A real v2 receipt (XRPL rail, `GET /status`, 2000 drops XRP, issued 2026-12-21) with its response body, request description, payment header, and the live `/receipt` retrieval response | Verifies |
+| `vectors/02-tampered-v2-xrpl` | Vector 01 with `amount` changed to `999999999` after signing, original signature kept | Verification **fails** |
+| `vectors/03-replay-xrpl` | Vector 01's exact payment header re-presented to the same route, captured live | Refused: HTTP 402, `payment_replay_detected` |
+| `vectors/04-legacy-v1-cardano` | A real v1 receipt (Cardano rail, issued 2026-12-14) with its response body | Verifies under the v1 rules |
+
+## Verify by hand
+
+Key material is in `receipt-key.json` (the same document the rails
+publish at `/.well-known/receipt-key`): Ed25519, key id
+`manteclaw-receipts-1a52645f3cf3`.
+
+**Version 2** (receipts issued from Dec 19, 2026):
+
+1. Base64-decode the `X-MANTECLAW-RECEIPT` header and parse the JSON,
+   preserving key order.
+2. Remove the `signature` field and re-serialize the rest exactly as
+   received: same key order, separators `(",", ":")`, UTF-8. V2 signs
+   the exact transmitted bytes — there is no re-canonicalization step.
+3. Verify the Ed25519 signature over those bytes against the public
+   key in `receipt-key.json`.
+4. Check `response_sha256` equals the SHA-256 of the response body
+   bytes.
+5. Check `request_sha256` by recomputing the request digest,
+   recipe `manteclaw-request-digest/v1`: SHA-256 over the UTF-8 of
+   four `\n`-joined lines — (1) the request method in upper case;
+   (2) the resource path (no scheme, host or query); (3) the raw query
+   string with its `&`-separated pairs sorted lexicographically as raw
+   strings and rejoined with `&` (empty when there was no query);
+   (4) the lowercase hex SHA-256 of the exact request body bytes.
+   All headers are excluded; the payment header is bound separately
+   as `payment_fingerprint` = `"sha256:" + SHA-256 of the exact
+   payment header value`.
+6. Check `settlement_hash` against the on-chain settlement
+   transaction for the payment.
+7. Read `not_bound`: it names what the receipt does **not** bind
+   (result coverage and response headers). Only the fields present
+   and covered by the signature are bound.
+
+**Version 1** (earlier receipts): same steps, except the signed form
+is the receipt object without `signature`, serialized with sorted
+keys, separators `(",", ":")`, UTF-8. V1 receipts carry no
+`not_bound` field. Reading rule: a receipt that lacks `not_bound`, or
+whose version is unknown to you, states no boundary — read it as
+"boundary not stated", never as "nothing is left unbound".
+
+**Replay:** every settled payment is recorded in a settlement
+registry shared across all five rails, keyed by the payment
+fingerprint. Re-presenting the same payment is refused with HTTP 402
+and error `payment_replay_detected`, and no paid response is served.
+Vector 03 is a live capture of exactly that refusal.
+
+**Retrieval:** `GET /receipt?call_id=…` on any rail, presenting the
+original payment header, returns the identical signed receipt
+(vector 01 includes a live retrieval response). The fingerprint or
+call ID alone is a lookup key, never a credential.
+
+## Also in this repo
+
+- `registration-record.md` — the service's public registration record
+  (A2A Registry), with the true registration date.
+- `sml-verification-record.md` — the dated per-rail verification
+  record for the SML x402 Directory listings.
+
+Receipt format v1.2 / shared settlement registry v1.3.3, live on all
+five rails since Dec 19, 2026.

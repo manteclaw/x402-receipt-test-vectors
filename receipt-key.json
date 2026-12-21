@@ -1,0 +1,54 @@
+{
+  "service": "Manteclaw x402 signed call receipts",
+  "algorithm": "Ed25519",
+  "key_id": "manteclaw-receipts-1a52645f3cf3",
+  "public_key": "8v0I3M8fPKVxrF71YOq+2+ILD3CbxINC2WkZmBjq97c=",
+  "public_key_format": "raw 32-byte Ed25519 public key, base64",
+  "receipt_header": "X-MANTECLAW-RECEIPT",
+  "receipt_format": "base64-encoded JSON object. Its 'signature' field is the base64 Ed25519 signature over the canonical form of the receipt object without the 'signature' field.",
+  "canonical_form": "JSON, sorted keys, separators (\",\", \":\"), UTF-8",
+  "verify_steps": [
+    "Base64-decode the X-MANTECLAW-RECEIPT response header.",
+    "Remove the 'signature' field and re-serialize the rest in the canonical form above.",
+    "Verify the Ed25519 signature against this public key.",
+    "Check 'response_sha256' equals SHA-256 of the response body bytes you received.",
+    "Check 'settlement_hash' matches the on-chain settlement transaction for the payment you made."
+  ],
+  "receipt_v2": {
+    "status": "Receipts issued from Dec 19, 2026 carry 'version': 2. Version-1 receipts remain verifiable under the steps above.",
+    "canonical_form": "The v2 signature covers the exact bytes of the receipt object without the 'signature' field, serialized exactly as transmitted in the header: JSON in transmitted key order (do NOT sort keys), separators (\",\", \":\"), UTF-8. There is no re-canonicalization step: what was sent is what was signed.",
+    "amount_form": "In v2, 'amount' is always a decimal string (never a JSON number), in plain (non-exponent) notation.",
+    "verify_steps": [
+      "Base64-decode the X-MANTECLAW-RECEIPT response header and parse the JSON, preserving key order.",
+      "Remove the 'signature' field and re-serialize the rest exactly as received: same key order, separators (\",\", \":\"), UTF-8.",
+      "Verify the Ed25519 signature over those bytes against this public key.",
+      "Check 'response_sha256' equals SHA-256 of the response body bytes you received.",
+      "Check 'request_sha256' by recomputing the request digest (recipe below) from the request you sent.",
+      "Check 'settlement_hash' matches the on-chain settlement transaction for the payment you made.",
+      "Read 'not_bound' for what this receipt does not bind (see the reading rule)."
+    ]
+  },
+  "request_digest": {
+    "recipe": "manteclaw-request-digest/v1",
+    "algorithm": "SHA-256",
+    "field": "request_sha256 (bare hex digest)",
+    "covered_bytes": "The digest is SHA-256 over the UTF-8 encoding of four lines joined by '\\n': (1) the request method in upper case; (2) the resource path (no scheme, host or query); (3) the raw query string with its '&'-separated pairs sorted lexicographically as raw strings and rejoined with '&' (empty string when the request had no query); (4) the lowercase hex SHA-256 of the exact request body bytes (SHA-256 of the empty byte string when the request had no body).",
+    "excluded": "All request headers are excluded \u2014 in particular the payment header is NOT part of the digest (it is bound separately as 'payment_fingerprint'), and so are scheme, host and fragment."
+  },
+  "not_bound": {
+    "field": "V2 receipts carry 'not_bound': a list naming what the receipt does NOT bind, even though it is signed.",
+    "glossary": {
+      "result_coverage": "the completeness of the result set behind the response \u2014 e.g. whether an empty result was exhaustive; the receipt binds the bytes returned, not the search behind them.",
+      "response_headers": "the response headers (other than this receipt header itself); only the response body bytes are digested."
+    }
+  },
+  "reading_rule": "A receipt that lacks the 'not_bound' field \u2014 every version-1 receipt \u2014 or whose version is unknown to you, states no boundary: read it as 'boundary not stated', never as 'nothing is left unbound'. Only the fields present in the receipt and covered by its signature are bound.",
+  "replay_protection": "Every settled payment is recorded in a used-settlement registry keyed by the payment's fingerprint; the registry is shared across all machines of the rail, and re-presenting the same payment is refused with HTTP 402 (error 'payment_replay_detected') and no paid response. The payment schemes are also single-use on-chain.",
+  "receipt_retrieval": {
+    "endpoint": "GET /receipt",
+    "keys": "Identify the call with exactly one query parameter: call_id, fingerprint, or settlement_hash.",
+    "authentication": "Present the original payment header (X-PAYMENT or PAYMENT-SIGNATURE) on the retrieval request. Its SHA-256 must equal the settled record's payment fingerprint, which proves you are the payer. The fingerprint or call ID alone is a lookup key, never a credential, and never suffices on its own.",
+    "returns": "The identical signed receipt issued with the original call (JSON plus its X-MANTECLAW-RECEIPT header value). Receipts issued before retrieval existed return their settlement record with a note instead: the settlement can be confirmed, the original receipt cannot be re-issued. Retrieval returns only the receipt \u2014 never the paid response body."
+  },
+  "call_counts": "Exercised / settled / receipts-issued counts per window are published at GET /receipt-counts. A receipt is issued on every settled call, so settled and receipts-issued coincide. Receipt verification is client-side and not observable by this service, so no verified count is published."
+}

@@ -1,0 +1,7 @@
+{
+  "case": "replay",
+  "expect": "refused",
+  "http_status": 402,
+  "error": "payment_replay_detected",
+  "note": "Live capture: re-presenting vector 01's exact payment header to GET /status on the XRPL rail was refused with HTTP 402 and error 'payment_replay_detected' (body in replay-response.json, including the payment_fingerprint). The fingerprint of the replayed header equals the fingerprint bound in vector 01's receipt, which is what the shared settlement registry dedupes on."
+}

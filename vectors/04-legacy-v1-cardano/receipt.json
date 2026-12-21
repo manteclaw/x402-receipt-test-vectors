@@ -1,0 +1,20 @@
+{
+  "type": "manteclaw-x402-receipt",
+  "version": 1,
+  "call_id": "457a3dc1-1d1f-4b4d-9653-2f52fcd5b8fd",
+  "issued_at": "2026-12-14T20:00:57Z",
+  "rail": "cardano",
+  "network": "cardano:mainnet",
+  "resource": "/status",
+  "method": "GET",
+  "amount": "1200000",
+  "asset": "lovelace",
+  "pay_to": "addr1qy384tgja4s8fd63a27xwz8659w4m2pumpnjxt9apcctwzarm0t749upxqxxg9rg79679g4k8h728yty3mrqyq7p6tdsxar0eq",
+  "payer": "addr1q8e6vlur4fxhrh929gn0kwvndyjcndjl6s5sw0z0zse5hn98es5cxwwy6pg2dyqa4real5prk3jccq52e2h8ql3wlgyqd4lha9",
+  "settlement_hash": "c3a70a085817cc5d930cbbc9e5c77229282e93b8c0fbafa3172c27f916090a7a",
+  "response_sha256": "8100647aebed228f45b0c3e6aa86386cb12edb04ac2fc915aa93d2597dc502cc",
+  "payment_fingerprint": "sha256:81bd1861b318d4d4678bb026cb124fb388045881cd7ed6d0ddb7f7cb0f18fd80",
+  "key_id": "manteclaw-receipts-1a52645f3cf3",
+  "algorithm": "Ed25519",
+  "signature": "dHZPmqMAYmddlMF2IwhAGv9buzlp54XJKLaNtTtnUiThi5S4/PjA5kCaC+2RSF3bUGH/+XjPYVwIwN7SQ8V7CA=="
+}

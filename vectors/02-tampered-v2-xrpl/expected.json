@@ -1,0 +1,5 @@
+{
+  "case": "tampered",
+  "expect": "verification FAILS",
+  "tamper": "amount changed from '2000' to '999999999' after signing; the original signature is kept. Any single-field change breaks the v2 signature, because v2 signs the exact transmitted bytes."
+}

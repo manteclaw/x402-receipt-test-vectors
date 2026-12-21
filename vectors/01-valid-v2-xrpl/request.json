@@ -1,0 +1,7 @@
+{
+  "method": "GET",
+  "path": "/status",
+  "query": "",
+  "body": "",
+  "note": "The request that produced this receipt: GET /status on https://manteclaw-x402-xrpl.fly.dev, no query string, no body. Recompute request_sha256 with the manteclaw-request-digest/v1 recipe in the README."
+}

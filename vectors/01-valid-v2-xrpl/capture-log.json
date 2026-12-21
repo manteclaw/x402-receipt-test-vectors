@@ -1,0 +1,12 @@
+{
+  "rail_base": "https://manteclaw-x402-xrpl.fly.dev",
+  "route": "/status",
+  "buyer": "rEXdFrZE8Y8SanbTbMDP4qeo5GJCapi4wH",
+  "settled_before": 5,
+  "settled_after": 6,
+  "paid_http": 200,
+  "retrieval_http": 200,
+  "replay_http": 402,
+  "call_id": "950f1a9f-7c02-4ddf-89ee-b5d37b254132",
+  "settlement_hash": "6FAD7002406457F642DC5B18AE0B8D9ED8F6DDFA69A1B17BCC05265EE77CB382"
+}

@@ -1,0 +1,11 @@
+{
+  "case": "valid",
+  "expect": "verification PASSES",
+  "checks": [
+    "ed25519 signature (v2 transmitted-bytes form)",
+    "response_sha256 == sha256(response-body.json)",
+    "request_sha256 recomputed from request.json",
+    "payment_fingerprint == sha256 of payment header value",
+    "retrieval-response.json carries the identical receipt_header"
+  ]
+}

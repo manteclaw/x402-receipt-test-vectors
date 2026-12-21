@@ -1,0 +1,9 @@
+{
+  "case": "legacy v1",
+  "expect": "verification PASSES under the v1 rules",
+  "checks": [
+    "ed25519 signature (v1 sorted-keys canonical form)",
+    "response_sha256 == sha256(response-body.json)"
+  ],
+  "note": "A real v1 receipt issued by the Cardano rail on 2026-12-14. V1 receipts carry no 'not_bound' field: per the published reading rule that means 'boundary not stated', never 'nothing is left unbound'."
+}

@@ -1,0 +1,25 @@
+{
+  "type": "manteclaw-x402-receipt",
+  "version": 2,
+  "call_id": "950f1a9f-7c02-4ddf-89ee-b5d37b254132",
+  "issued_at": "2026-12-21T02:28:42Z",
+  "rail": "xrpl",
+  "network": "xrpl:0",
+  "resource": "/status",
+  "method": "GET",
+  "amount": "999999999",
+  "asset": "XRP",
+  "pay_to": "rPHoEiC7muKnc6AcyLw2xCLysethtVfdcM",
+  "payer": "rEXdFrZE8Y8SanbTbMDP4qeo5GJCapi4wH",
+  "settlement_hash": "6FAD7002406457F642DC5B18AE0B8D9ED8F6DDFA69A1B17BCC05265EE77CB382",
+  "request_sha256": "a0850cf50d30f17bc3bc85f00b8e15e15f575f017da40450b00fb7f779d47e5d",
+  "response_sha256": "a4e4ac7b5f82d7c2c10b27fc7f8e488f22eddeeaf253d99a212b7b9ab9bbc169",
+  "payment_fingerprint": "sha256:55c2dda9d5989efefb38e65f947cda2a97a0c07f1eb4821f074848033d08c9fd",
+  "not_bound": [
+    "result_coverage",
+    "response_headers"
+  ],
+  "key_id": "manteclaw-receipts-1a52645f3cf3",
+  "algorithm": "Ed25519",
+  "signature": "CiEVXvquOb70W2wMje5QGahGbMus32v7ZzCzIeLWTrRVf97pXcOSu4Zr6t5XTGZ+d3lCSzAkbKEFwoowaNbyDQ=="
+}
