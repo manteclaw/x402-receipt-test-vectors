@@ -14,6 +14,11 @@ Exit code 0 = every expectation met:
   03 replayed payment was REFUSED (recorded HTTP 402
      payment_replay_detected, fingerprint matches vector 01)
   04 legacy v1 receipt verifies under the v1 rules
+  05 ambiguous-parse v2 receipt is REJECTED (reason: ambiguous parse):
+     its transmitted bytes carry a duplicate "amount" key, its
+     signature verifies under a lenient last-value-wins parse, and
+     every digest recomputes — but two honest parsers read different
+     amounts, so the receipt must not pass
 """
 import base64
 import hashlib
@@ -130,9 +135,83 @@ check("04 response_sha256 matches body",
 check("04 v1 receipt has no not_bound (boundary not stated)",
       "not_bound" not in l_receipt)
 
+# ---------------- vector 05: ambiguous parse ----------------
+# Synthetic vector (see vectors/05-ambiguous-parse-v2/expected.json):
+# signed with the throwaway test key published beside it, never with
+# the production key. The transmitted bytes contain the key "amount"
+# twice with different values. The v2 verify() procedure above parses
+# with Python's lenient last-value-wins json.loads, so on its own it
+# ACCEPTS this receipt — that is the gap this vector documents. The
+# expected behaviour is rejection with reason "ambiguous parse": a
+# receipt whose fields two honest parsers read differently has no
+# single meaning to bind, however valid the signature.
+v5dir = "vectors/05-ambiguous-parse-v2"
+test_key = load_json(f"{v5dir}/test-key.json")
+TEST_PUB = test_key["public_key"]
+check("05 test key is separate from the production key",
+      test_key["key_id"] != key["key_id"] and TEST_PUB != PUB,
+      test_key["key_id"])
+raw5 = base64.b64decode(
+    load_bytes(f"{v5dir}/receipt-header.b64").decode().strip()
+).decode("utf-8")
+pairs5 = json.loads(raw5, object_pairs_hook=lambda p: p)
+amounts5 = [v for k, v in pairs5 if k == "amount"]
+check("05 transmitted bytes carry duplicate \"amount\" with "
+      "differing values",
+      len(amounts5) == 2 and amounts5[0] != amounts5[1],
+      f"amounts={amounts5}")
+first5 = {}
+for k, v in pairs5:
+    first5.setdefault(k, v)
+last5 = json.loads(raw5)
+check("05 first-wins and last-wins readings of \"amount\" differ",
+      first5["amount"] != last5["amount"],
+      f"first={first5['amount']} last={last5['amount']}")
+
+
+def strict_parse(text):
+    def no_dupes(pairs):
+        seen = set()
+        for k, _ in pairs:
+            if k in seen:
+                raise ValueError(f"duplicate key: {k}")
+            seen.add(k)
+        return dict(pairs)
+    return json.loads(text, object_pairs_hook=no_dupes)
+
+
+try:
+    strict_parse(raw5)
+    strict_ok = True
+except ValueError:
+    strict_ok = False
+check("05 strict (duplicate-rejecting) parse refuses the bytes",
+      not strict_ok)
+check("05 signature verifies under the lenient last-wins parse "
+      "(the documented gap)",
+      verify(last5, TEST_PUB))
+body5 = load_bytes(f"{v5dir}/response-body.json")
+check("05 response_sha256 recomputes under the last-wins parse",
+      last5["response_sha256"] == hashlib.sha256(body5).hexdigest())
+req5 = load_json(f"{v5dir}/request.json")
+digest5 = request_digest(req5["method"], req5["path"], req5["query"],
+                         req5["body"].encode("utf-8"))
+check("05 request_sha256 recomputes under the last-wins parse",
+      last5["request_sha256"] == digest5)
+pay5 = load_json(f"{v5dir}/payment-header.json")
+fp5 = "sha256:" + hashlib.sha256(pay5["value"].encode()).hexdigest()
+check("05 payment_fingerprint recomputes under the last-wins parse",
+      last5["payment_fingerprint"] == fp5)
+exp5 = load_json(f"{v5dir}/expected.json")
+rejected5 = (not strict_ok) and exp5.get("expect") == \
+    "verification REJECTED" and exp5.get("reason") == "ambiguous parse"
+check("05 receipt is REJECTED with reason \"ambiguous parse\"",
+      rejected5)
+
 print()
 if failures:
     print("RESULT: FAIL —", len(failures), "check(s) failed:", failures)
     sys.exit(1)
 print("RESULT: PASS — valid receipt verifies, tampered receipt is "
-      "rejected, replay was refused, legacy v1 receipt verifies.")
+      "rejected, replay was refused, legacy v1 receipt verifies, "
+      "ambiguous-parse receipt is rejected.")

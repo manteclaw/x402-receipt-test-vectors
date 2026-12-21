@@ -1,0 +1,7 @@
+{
+  "method": "GET",
+  "path": "/status",
+  "query": "",
+  "body": "",
+  "note": "Synthetic request description for the ambiguous-parse test vector: it mirrors vector 01's GET /status shape so the request digest recomputes, but no live call was made."
+}

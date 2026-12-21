@@ -1,0 +1,7 @@
+{
+  "service": "Manteclaw x402 receipt test vectors (synthetic vector 05)",
+  "algorithm": "Ed25519",
+  "key_id": "manteclaw-receipts-test-vector-05",
+  "public_key": "9Noh7GeCOZu36ZIv620unw6PSBWKz04OQiGTlKFvxaU=",
+  "note": "Throwaway test key generated solely to sign the synthetic ambiguous-parse vector in this directory. The private key was never stored and has been discarded; this key is not used by the live service and no live receipt is signed with it. It exists because a parse-ambiguity case cannot be captured from production: the live issuer never emits duplicate keys, and the production signing key is never used to fabricate fixtures."
+}

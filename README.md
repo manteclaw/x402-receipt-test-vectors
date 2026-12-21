@@ -6,10 +6,13 @@ required beyond the published public key.
 
 Every paid call to the Manteclaw x402 rails (Base, Solana, XRPL,
 Cardano, Polygon) returns a signed receipt in the
-`X-MANTECLAW-RECEIPT` response header. The vectors below are actual
+`X-MANTECLAW-RECEIPT` response header. Vectors 01–04 are actual
 receipts issued by the production service (self-test payments from the
 service's own dedicated buyer wallets — the same calls used to prove
 the system end-to-end), plus the artifacts needed to verify them.
+Vector 05 is a synthetic parse-ambiguity case, marked as such
+wherever it appears; it is signed with a throwaway test key, never
+the production key.
 
 ## Run the checker
 
@@ -19,8 +22,10 @@ python3 check_vectors.py
 ```
 
 Expected result: the valid receipt verifies, the tampered receipt is
-rejected, the replayed payment is shown refused, and the legacy v1
-receipt verifies under the v1 rules. The checker uses only the files
+rejected, the replayed payment is shown refused, the legacy v1
+receipt verifies under the v1 rules, and the ambiguous-parse receipt
+is rejected (reason: ambiguous parse) even though its signature
+verifies under a lenient parse. The checker uses only the files
 in this repo; it never contacts the live service and shares no code
 with the receipt issuer.
 
@@ -32,6 +37,7 @@ with the receipt issuer.
 | `vectors/02-tampered-v2-xrpl` | Vector 01 with `amount` changed to `999999999` after signing, original signature kept | Verification **fails** |
 | `vectors/03-replay-xrpl` | Vector 01's exact payment header re-presented to the same route, captured live | Refused: HTTP 402, `payment_replay_detected` |
 | `vectors/04-legacy-v1-cardano` | A real v1 receipt (Cardano rail, issued 2026-12-14) with its response body | Verifies under the v1 rules |
+| `vectors/05-ambiguous-parse-v2` | A **synthetic** v2 receipt whose transmitted bytes carry the key `amount` twice with different values, signed with the throwaway test key published beside it (never the production key); every digest recomputes under a last-value-wins parse | Verification **rejected**: ambiguous parse |
 
 ## Verify by hand
 
@@ -78,6 +84,24 @@ registry shared across all five rails, keyed by the payment
 fingerprint. Re-presenting the same payment is refused with HTTP 402
 and error `payment_replay_detected`, and no paid response is served.
 Vector 03 is a live capture of exactly that refusal.
+
+**Parse ambiguity:** a signature binds bytes, but a reader acts on
+parsed fields. If the transmitted JSON parses ambiguously — a
+duplicate key with two different values, or a number that loses
+precision in some parsers (an integer beyond float53) — two honest
+readers extract different field values from the same verified bytes,
+and the receipt has no single meaning to bind. Such a receipt must
+be **rejected with the reason "ambiguous parse"** — a distinct
+rejection from a bad signature. Vector 05 is exactly that case: its
+signature verifies under a lenient last-value-wins parse (the
+procedure above, unmodified, accepts it — the checker demonstrates
+this), and every digest recomputes, yet a first-value-wins reader
+reads a different `amount` and a strict reader refuses the document
+outright. It is synthetic and signed with a throwaway test key
+published beside it, because the live issuer never emits duplicate
+keys and the production key is never used to fabricate fixtures.
+Verifiers should parse strictly — refusing duplicate keys and
+precision-losing numbers — before checking the signature.
 
 **Retrieval:** `GET /receipt?call_id=…` on any rail, presenting the
 original payment header, returns the identical signed receipt

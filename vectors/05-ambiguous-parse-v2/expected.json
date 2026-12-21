@@ -1,0 +1,23 @@
+{
+  "case": "ambiguous parse",
+  "expect": "verification REJECTED",
+  "reason": "ambiguous parse",
+  "synthetic": true,
+  "signed_with": "throwaway test key in test-key.json (key id manteclaw-receipts-test-vector-05); NOT the production key in receipt-key.json",
+  "ambiguity": "The transmitted receipt JSON contains the key \"amount\" twice with two different values: \"999999999\" first and \"2000\" later. The signature is valid over the parse produced by a last-value-wins parser, and every digest (request, response, payment fingerprint) recomputes under that parse \u2014 yet the field set has no single meaning: a first-value-wins parser reads amount \"999999999\", a last-value-wins parser reads \"2000\", and a strict parser rejects the document outright. The same class covers precision-losing numbers (e.g. an integer beyond float53 that different parsers round differently).",
+  "readings": {
+    "first_value_wins": "amount == \"999999999\"",
+    "last_value_wins": "amount == \"2000\"",
+    "strict": "reject: duplicate key \"amount\""
+  },
+  "lenient_v2_verification": "PASSES under the last-value-wins parse (see the checker output) \u2014 signature validity alone does not rescue a receipt whose fields two honest parsers read differently",
+  "checks": [
+    "transmitted bytes contain duplicate key \"amount\" with differing values",
+    "first-wins and last-wins readings of \"amount\" differ",
+    "strict (duplicate-rejecting) parse refuses the transmitted bytes",
+    "ed25519 signature verifies under the last-wins parse (lenient v2 procedure)",
+    "response_sha256 / request_sha256 / payment_fingerprint recompute under the last-wins parse",
+    "receipt is REJECTED with reason \"ambiguous parse\" despite the valid signature"
+  ],
+  "note": "Synthetic vector, constructed for this pack on 2026-12-21. Unlike vectors 01-04 it is not a live capture: the production issuer never emits duplicate keys, so the case can only be fabricated, and it is signed with the throwaway test key published beside it \u2014 never with the production key. Expected behaviour, per the rule proposed in the Dec 21, 2026 Model Moot discussion: a receipt whose bytes verify but whose fields two honest parsers read differently is a rejection case, reason \"ambiguous parse\" \u2014 not \"bad signature\". Signing settles what was sent; a parse that cannot settle what was meant must not pass."
+}
