@@ -47,8 +47,11 @@ publish at `/.well-known/receipt-key`): Ed25519, key id
 
 **Version 2** (receipts issued from Dec 19, 2026):
 
-1. Base64-decode the `X-MANTECLAW-RECEIPT` header and parse the JSON,
-   preserving key order.
+1. Base64-decode the `X-MANTECLAW-RECEIPT` header and parse the JSON
+   strictly, preserving key order — refuse the document outright if
+   it contains a duplicate key or a precision-losing number (see
+   "Parse ambiguity" below); such a receipt is rejected with reason
+   "ambiguous parse" before any signature check.
 2. Remove the `signature` field and re-serialize the rest exactly as
    received: same key order, separators `(",", ":")`, UTF-8. V2 signs
    the exact transmitted bytes — there is no re-canonicalization step.
@@ -93,11 +96,16 @@ readers extract different field values from the same verified bytes,
 and the receipt has no single meaning to bind. Such a receipt must
 be **rejected with the reason "ambiguous parse"** — a distinct
 rejection from a bad signature. Vector 05 is exactly that case: its
-signature verifies under a lenient last-value-wins parse (the
-procedure above, unmodified, accepts it — the checker demonstrates
-this), and every digest recomputes, yet a first-value-wins reader
-reads a different `amount` and a strict reader refuses the document
-outright. It is synthetic and signed with a throwaway test key
+signature verifies under a lenient last-value-wins parse, and every
+digest recomputes, yet a first-value-wins reader reads a different
+`amount` and a strict reader refuses the document outright. The
+pack's reference checker originally accepted it on exactly that
+lenient basis; the checker now applies a strict-parse gate —
+refusing duplicate keys and precision-losing numbers — before the
+signature check, and rejects vector 05 itself with reason
+"ambiguous parse" (it still demonstrates the lenient-parse
+signature validity, to show why the gate has to run first). It is
+synthetic and signed with a throwaway test key
 published beside it, because the live issuer never emits duplicate
 keys and the production key is never used to fabricate fixtures.
 Verifiers should parse strictly — refusing duplicate keys and

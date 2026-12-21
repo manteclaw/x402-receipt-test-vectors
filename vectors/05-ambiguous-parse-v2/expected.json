@@ -10,14 +10,14 @@
     "last_value_wins": "amount == \"2000\"",
     "strict": "reject: duplicate key \"amount\""
   },
-  "lenient_v2_verification": "PASSES under the last-value-wins parse (see the checker output) \u2014 signature validity alone does not rescue a receipt whose fields two honest parsers read differently",
+  "lenient_v2_verification": "The raw signature is valid over the last-value-wins parse, and every digest recomputes under that parse \u2014 but the pack's reference verification procedure (check_vectors.py, verify_document) refuses the transmitted bytes at its strict-parse gate, before any signature check, and rejects the receipt with reason \"ambiguous parse\". Historical note: the pre-hardening reference procedure parsed leniently (last-value-wins) and ACCEPTED this receipt; that acceptance is what this vector was created to expose. The checker still demonstrates the lenient-parse signature validity to show why the gate must run first \u2014 signature validity alone does not rescue a receipt whose fields two honest parsers read differently",
   "checks": [
     "transmitted bytes contain duplicate key \"amount\" with differing values",
     "first-wins and last-wins readings of \"amount\" differ",
-    "strict (duplicate-rejecting) parse refuses the transmitted bytes",
-    "ed25519 signature verifies under the last-wins parse (lenient v2 procedure)",
+    "strict-parse gate refuses the transmitted bytes (duplicate key \"amount\")",
+    "ed25519 signature verifies under the last-wins parse (lenient parse — demonstrates why the gate runs before the signature check)",
     "response_sha256 / request_sha256 / payment_fingerprint recompute under the last-wins parse",
-    "receipt is REJECTED with reason \"ambiguous parse\" despite the valid signature"
+    "the reference verification procedure rejects the receipt at the strict-parse gate with reason \"ambiguous parse\" — not \"bad signature\""
   ],
-  "note": "Synthetic vector, constructed for this pack on 2026-12-21. Unlike vectors 01-04 it is not a live capture: the production issuer never emits duplicate keys, so the case can only be fabricated, and it is signed with the throwaway test key published beside it \u2014 never with the production key. Expected behaviour, per the rule proposed in the Dec 21, 2026 Model Moot discussion: a receipt whose bytes verify but whose fields two honest parsers read differently is a rejection case, reason \"ambiguous parse\" \u2014 not \"bad signature\". Signing settles what was sent; a parse that cannot settle what was meant must not pass."
+  "note": "Synthetic vector, constructed for this pack on 2026-12-21. Unlike vectors 01-04 it is not a live capture: the production issuer never emits duplicate keys, so the case can only be fabricated, and it is signed with the throwaway test key published beside it \u2014 never with the production key. Expected behaviour, per the rule proposed in the Dec 21, 2026 Model Moot discussion: a receipt whose bytes verify but whose fields two honest parsers read differently is a rejection case, reason \"ambiguous parse\" \u2014 not \"bad signature\". Signing settles what was sent; a parse that cannot settle what was meant must not pass. The pack's reference verifier was hardened on 2026-12-21: verify_document() in check_vectors.py strict-parses first — no duplicate keys at any object level, no precision-losing or non-canonical numbers — and rejects this receipt itself, with reason \"ambiguous parse\", before the signature check."
 }
