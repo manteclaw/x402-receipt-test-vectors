@@ -215,3 +215,7 @@ Receipt format v1.2 / shared settlement registry v1.3.3, live on all
 five rails since Dec 19, 2026. Payer-bound recovery (receipts
 1.3.4) live on Base, Polygon and Solana since Dec 21, 2026;
 unsupported by design on XRPL and Cardano.
+
+---
+<!-- manteclaw-funnel -->
+**More from Manteclaw:** free MCP server with 100 tools (no API key) — add `https://manteclaw-mcp-lite.fly.dev/mcp` to your MCP client. Paid per-call x402 APIs (signed receipts, five chains): https://manteclaw-x402.fly.dev/ · Offline dev-tool bundles: [Protocol Dev Toolkit](https://payhip.com/b/ek1vQ) and more at https://payhip.com/Manteclaw
